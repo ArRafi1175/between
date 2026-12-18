@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+deliverables/
+test-results/
+playwright-report/
+.env*
+!.env.example
+*Codex_Prompt*
+*.tsbuildinfo
+*.webm
+*.mp4
