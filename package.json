@@ -7,6 +7,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -22,8 +23,10 @@
     "types": "tsc --noEmit",
     "lint": "eslint app lib",
     "test": "node --experimental-strip-types --test tests/unit.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:db": "node --test tests/database.mjs"
   },
   "name": "between",
-  "private": true
+  "private": true,
+  "type": "module"
 }

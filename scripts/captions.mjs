@@ -21,7 +21,7 @@ export const cues = [
   [120,'Amira needs a USB-C laptop charger.','I can offer to lend mine.'],
   [127,'I set a reminder to leave for class.','It works while the demo tab is open.'],
   [134,'My timetable gives me a place to check','the rest of the week.'],
-  [141,'I choose whether to share availability.','I can export or clear my demo data.'],
+  [141,'I choose whether to share availability.','I can reset the fictional demo here.'],
   [148,'As a commuter, I can use BETWEEN','even before anyone else joins.'],
   [154,'It helps me choose what fits','and get back to class on time.'],
 ]

@@ -11,4 +11,4 @@ Reviewed 18 December 2026. Local development and playback cost £0. The project 
 
 [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/) · [Supabase pricing](https://supabase.com/pricing) · [Supabase Auth email terms](https://supabase.com/docs/guides/auth/auth-smtp)
 
-Next.js, React, TypeScript, ICAL.js, Playwright and the Lucide package are installed through npm. The installed packages carry their licence texts. FFmpeg is used locally for video export. FFmpeg distribution terms depend on the build and encoders.
+Installed package manifests list MIT for Next.js and React, Apache-2.0 for TypeScript, Playwright and PGlite, MPL-2.0 for ICAL.js and ISC for Lucide React. FFmpeg runs locally for video export. FFmpeg distribution terms depend on the build and encoders.

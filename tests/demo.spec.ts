@@ -88,3 +88,32 @@ test('duplicate ICS import is idempotent and stays in the selected schedule view
   await page.getByLabel('Fictional user').selectOption('Amira')
   await expect(page.getByText('Imported test lecture',{exact:true})).toHaveCount(0)
 })
+
+test('ICS applies moved and cancelled weekly instances',async ({page})=>{
+  const calendar=Buffer.from([
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BETWEEN//Test//EN',
+    'BEGIN:VEVENT','UID:weekly-test','DTSTART:20261202T100000Z','DTEND:20261202T110000Z',
+    'RRULE:FREQ=WEEKLY;COUNT=3','SUMMARY:Weekly fixture','END:VEVENT',
+    'BEGIN:VEVENT','UID:weekly-test','RECURRENCE-ID:20261209T100000Z','DTSTART:20261209T120000Z',
+    'DTEND:20261209T130000Z','SUMMARY:Moved fixture','END:VEVENT',
+    'BEGIN:VEVENT','UID:weekly-test','RECURRENCE-ID:20261216T100000Z','STATUS:CANCELLED','END:VEVENT',
+    'END:VCALENDAR','',
+  ].join('\r\n'))
+  await page.goto('/')
+  await page.getByRole('button',{name:'Get Started'}).click()
+  await page.getByLabel('Import .ics file').setInputFiles({name:'weekly.ics',mimeType:'text/calendar',buffer:calendar})
+  await expect(page.getByRole('status')).toContainText('Calendar imported')
+  await expect(page.getByText('Weekly fixture',{exact:true})).toHaveCount(1)
+  await expect(page.locator('article').filter({hasText:'Moved fixture'})).toContainText('12:00–13:00')
+})
+
+test('first visit prepares an offline campus reference',async ({page,context})=>{
+  await page.goto('/')
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('button',{name:'Explore Demo'}).click()
+  await page.getByRole('button',{name:'Map',exact:true}).click()
+  await expect(page.getByText('Offline · Local demo and saved campus reference')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Stockwell Street Library'})).toBeVisible()
+})

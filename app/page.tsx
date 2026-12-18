@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowDownRight, ArrowRight, Bell, Clock3, Compass, MapPin, Plus, Users, UserRound } from 'lucide-react'
-import ICAL from 'ical.js'
+import { importCalendar, londonDate } from '../lib/calendar'
 import { clock, duration, gap, minute, places, recommend, walk, type Activity, type Place } from '../lib/gap'
 import { initialClock, kinds, localRepository, profiles, reserve, seed, sweep, toggleJoin, type Data, type Repository } from '../lib/demo'
 
@@ -158,7 +158,7 @@ export default function Home() {
   }
 
   if (tab==='Landing') return <div className="landing">
-    <header className="landing-head"><Logo/><span>Greenwich Campus</span></header>
+    <header className="landing-head"><Logo/><span className="pill demo">Demo preview</span></header>
     <main className="landing-grid">
       <div><p className="campus"><MapPin size={16}/> Greenwich, London</p><h1>Make the most of the time between lectures.</h1>
       <p className="intro">Find something worth doing in your next gap, with enough time to get back to class.</p>
@@ -301,32 +301,8 @@ export default function Home() {
           const input=event.currentTarget;const file=input.files?.[0];if(!file)return
           try{
             if(file.size>2_000_000)throw Error('Calendar exceeds 2 MB.')
-            const root=new ICAL.Component(ICAL.parse(await file.text()))
-            root.getAllSubcomponents('vtimezone').forEach(component=>ICAL.TimezoneService.register(component))
-            const entries=root.getAllSubcomponents('vevent')
-            const cancelled=new Set(entries.filter(component=>component.getFirstPropertyValue('status')==='CANCELLED').map(component=>String(component.getFirstPropertyValue('uid'))))
-            function timestamp(time: ICAL.Time) {
-              if(time.zone===ICAL.Timezone.localTimezone)return londonDate(time.toString().slice(0,16))
-              return time.toJSDate().getTime()
-            }
-            const imported=entries.filter(component=>!cancelled.has(String(component.getFirstPropertyValue('uid')))).flatMap(component=>{
-              const item=new ICAL.Event(component)
-              if(!item.startDate||!item.endDate)return []
-              const iterator=item.isRecurring()?item.iterator():undefined
-              const rows=[]
-              let occurrence=iterator?iterator.next():item.startDate
-              for(let count=0;occurrence&&count<100;count++){
-                const entry=iterator?item.getOccurrenceDetails(occurrence):{startDate:item.startDate,endDate:item.endDate,item}
-                const start=timestamp(entry.startDate),end=timestamp(entry.endDate)
-                if(Number.isFinite(start)&&end>start)rows.push({id:`ics-${item.uid}-${start}`,title:entry.item.summary||'Imported commitment',start,end,place:'king' as const})
-                occurrence=iterator?iterator.next():null
-              }
-              return rows
-            })
-            await update(draft=>{
-              const existing=new Map((draft.schedules[user]??[]).filter(row=>![...cancelled].some(uid=>row.id.startsWith(`ics-${uid}-`))).map(row=>[row.id,row]))
-              imported.forEach(row=>existing.set(row.id,row));draft.schedules[user]=[...existing.values()]
-            },'Calendar imported. Check building assignments and overlapping commitments.')
+            const source=await file.text()
+            await update(draft=>{draft.schedules[user]=importCalendar(source,draft.schedules[user]??[])},'Calendar imported. Check building assignments and overlapping commitments.')
           }catch(error){setStatus(error instanceof Error?error.message:'Calendar could not be read.')}
           input.value=''
         }}/></label>
@@ -359,11 +335,4 @@ export default function Home() {
 
 function Logo() {
   return <span className="logo">BET<span>W</span>EEN</span>
-}
-
-function londonDate(value: string) {
-  const naive = Date.parse(value+'Z')
-  if(!Number.isFinite(naive))return NaN
-  const formatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
-  return [naive-minute*60,naive].find(candidate=>formatter.format(candidate).replace(' ','T')===value)??NaN
 }

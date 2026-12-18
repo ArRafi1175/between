@@ -1,6 +1,14 @@
-const cacheName = 'between-public-v1'
+const cacheName = 'between-public-v2'
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'])))
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    await cache.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'])
+    const shell = await cache.match('/')
+    const html = await shell.text()
+    const assets = [...new Set([...html.matchAll(/(?:href|src)="(\/_next\/static\/[^"]+)"/g)].map(match => match[1]))]
+    await cache.addAll(assets)
+    await self.skipWaiting()
+  })())
 })
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('between-public-') && key !== cacheName).map(key => caches.delete(key)))).then(() => self.clients.claim()))

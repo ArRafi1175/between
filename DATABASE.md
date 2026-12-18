@@ -1,6 +1,6 @@
 # Data model
 
-The demo uses an IndexedDB object store keyed by a fixed demo snapshot identifier. SQL migration and reference seed are under `supabase/`. The migration is a pilot foundation and has yet to be executed against Supabase.
+The demo uses an IndexedDB object store keyed by a fixed demo snapshot identifier. SQL migrations and the reference seed are under `supabase/`. The migration tests execute against PGlite with simulated Supabase Auth roles. The hosted integration is still pending.
 
 ```mermaid
 erDiagram

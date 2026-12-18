@@ -38,7 +38,11 @@ export function seed(): Data {
         ({id:'week'+i,title,start:initialClock+(i<2?i-2:i-1)*1440*minute,end:initialClock+((i<2?i-2:i-1)*1440+60)*minute,place:'king' as const})),
     ] },
     profiles: Object.fromEntries(profiles.map(name => [name,{name,course:name==='Rafi'?'Computer Science (Cyber Security)':'',interests:name==='Rafi'?'coding, photography, hackathons':'coding, photography',available:['Amira','Maya','Theo'].includes(name),blocked:[]} ])),
-    reports: ['Quiet seats available','Printer queue moving','Entrance route clear','Study tables occupied','Café busy','Water refill available','Fewer seats upstairs','Power sockets in use','Short queue at reception','Entrance busy'].map((title,i) => ({id:'r'+i,title,place:i<2?'library':'dreadnought',at:initialClock-(i*4+2)*minute,votes:i===0?{Amira:true,Theo:true}:{}})),
+    reports: ['Quiet seats available','Printer queue moving','Entrance route clear','Study tables occupied','Café busy','Water refill available','Fewer seats upstairs','Power sockets in use','Short queue at reception','Entrance busy'].map((title,i): Report => {
+      const votes: Record<string, boolean> = {}
+      if (i===0) Object.assign(votes, {Amira:true,Theo:true})
+      return {id:'r'+i,title,place:i<2?'library':'dreadnought',at:initialClock-(i*4+2)*minute,votes}
+    }),
     loans:['USB-C laptop charger','Scientific calculator','HDMI adapter','Ruler','Umbrella'].map((item,i) => ({id:'loan'+i,item,requester:profiles[i+1],state:'Requested'})),
     reservations:[],messages:[{group:'study',user:'Amira',text:'Let’s meet by the Stockwell Street entrance.'}],flags:[],notices:[],
   }
